@@ -51,6 +51,22 @@ thead th { font-size: 12px; text-transform: uppercase; color: var(--muted); }
 }
 .header__nav button:hover { background: var(--bg); }
 .header__nav button.is-active { background: var(--primary-soft); color: var(--primary); }
+.header__user {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+}
+.header__user:hover { background: var(--bg); }
+.header__user.is-active { background: var(--primary-soft); color: var(--primary); }
 
 /* ---------- Page layout ---------- */
 .main { padding: 24px; }
@@ -78,7 +94,8 @@ thead th { font-size: 12px; text-transform: uppercase; color: var(--muted); }
 .card__head .fields { margin-top: 0; }
 input, select { padding: 7px 10px; border: 1px solid var(--border); border-radius: 6px; font: inherit; }
 input:disabled, select:disabled { background: var(--bg); }
-form button, .feedback button {
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+form button, .feedback button, .btn {
   padding: 8px 14px;
   border: 1px solid var(--primary);
   border-radius: 6px;
