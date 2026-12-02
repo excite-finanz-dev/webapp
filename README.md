@@ -8,6 +8,7 @@ A Single-Page-Application (SPA) designed for interactive budget controlling of r
 * `React`
 * `Python`
 * `FastAPI`
+* `Docker`
 
 ---
 ### 🦄 Features
@@ -26,25 +27,40 @@ cd webapp
 ```
 
 **2. Set Up the Backend**
-From the repository root, set up and run the backend with Python 3.12.
+From the repository root, set up and run the backend with Python 3.12 or 3.13.
+The FastAPI app lives in `backend/src/project/main.py`. Uvicorn loads it as `project.main:app` using `backend/src` as the import root.
 
 Windows (PowerShell)
 
 ```powershell
-cd backend
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m uvicorn main:app --reload --port 8000
+python -m venv backend\.venv
+.\backend\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt
+.\backend\.venv\Scripts\python.exe -m uvicorn project.main:app --app-dir backend/src --reload --reload-dir backend/src --port 8000
 ```
 
-Linux
+Linux (APT on Ubuntu 24.04 or Debian 13)
 
 ```bash
-cd backend
-python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python -m uvicorn main:app --reload --port 8000
+sudo apt update
+sudo apt install python3 python3-venv
+python3 -m venv backend/.venv
 ```
+
+Linux (DNF on Fedora)
+
+```bash
+sudo dnf install python3.13
+python3.13 -m venv backend/.venv
+```
+
+After creating the virtual environment on Linux, install the backend dependencies and start the server.
+
+```bash
+backend/.venv/bin/python -m pip install -r backend/requirements.txt
+backend/.venv/bin/python -m uvicorn project.main:app --app-dir backend/src --reload --reload-dir backend/src --port 8000
+```
+
+If your editor cannot resolve FastAPI or Pydantic, select the interpreter from `backend/.venv` in the editor. Use `backend/.venv/Scripts/python.exe` on Windows or `backend/.venv/bin/python` on Linux.
 
 - [Health check](http://127.0.0.1:8000/api/health) returns `{"status":"ok"}`.
 - [Interactive API documentation](http://127.0.0.1:8000/docs) shows the available endpoints.
@@ -52,16 +68,55 @@ python3 -m venv .venv
 
 **3. Set Up the Frontend**
 
-Open a new terminal window, 
-navigate to the frontend directory, 
-install the dependencies, 
-and start the Vite development server:
+Open a new terminal at the repository root and start the Vite development server.
 
 ```
 cd frontend
 npm install
 npm run dev
 ```
+
+### 🐳 Run with Docker
+
+Install Docker Engine with the Compose plugin (or Docker Desktop)
+
+```bash
+curl -fsSL https://get.docker.com | sudo sh
+```
+
+Then run these commands from the repository root:
+
+```bash
+docker compose up --build
+```
+
+Compose builds and starts the FastAPI backend and the Vite frontend. Open the frontend at [http://localhost:5173](http://localhost:5173). The backend health check is available at [http://localhost:8000/api/health](http://localhost:8000/api/health), and its interactive API documentation at [http://localhost:8000/docs](http://localhost:8000/docs).
+
+The Compose setup runs the frontend in development mode. It installs frontend dependencies when starting and mounts the source directories, so code changes are picked up without rebuilding. Stop the services with `Ctrl+C`; to stop and remove the containers, run:
+
+```bash
+docker compose down
+```
+
+Budget data is stored in the persistent Docker volume `budget-data` and remains available after stopping or recreating the containers. To remove the containers and permanently delete that data, run:
+
+```bash
+docker compose down --volumes
+```
+
+### Annual cost planning demo
+
+Open the URL printed by Vite, select a budget year and enter planned amounts in euros. Each year has one plan. The default categories are personnel, material and other. You can add or rename categories. Saved amounts refer to category IDs.
+
+API routes are relative to `/api/projects/demo-project/budgets`. Amounts use integer cents.
+
+| Route | Purpose |
+| --- | --- |
+| `GET, PUT /{year}` | Read or replace the annual plan. A PUT body maps category IDs to cents, for example `{"personnel": 250000}`. Omitted categories are set to zero. |
+| `POST /categories` | Add a category using `{"name": "Travel"}`. |
+| `PATCH /categories/{category_id}` | Rename a category using the same body. |
+
+The database defaults to `backend/budgets.sqlite3`. If that file is absent and a database already exists at `backend/src/project/budgets.sqlite3`, the backend uses the existing file. Set `BUDGET_DB_PATH` to use another file. Existing standalone plans are copied on first access. Data from a previous hierarchy stays in its original tables.
 
 ---
 ### 🔒 Data Protection
