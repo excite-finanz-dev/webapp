@@ -78,7 +78,13 @@ npm run dev
 
 ### 🐳 Run with Docker
 
-Install Docker Engine with the Compose plugin (or Docker Desktop), then run these commands from the repository root:
+Install Docker Engine with the Compose plugin (or Docker Desktop)
+
+```bash
+curl -fsSL https://get.docker.com | sudo sh
+```
+
+Then run these commands from the repository root:
 
 ```bash
 docker compose up --build
