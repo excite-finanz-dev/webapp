@@ -6,7 +6,7 @@ export default defineConfig({
   server: {
     // Forward /api/... requests to the Python backend on port 8000.
     proxy: {
-      '/api': 'http://localhost:8000',
+      '/api': 'http://backend:8000',
     },
   },
 });
