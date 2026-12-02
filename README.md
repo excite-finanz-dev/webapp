@@ -8,6 +8,7 @@ A Single-Page-Application (SPA) designed for interactive budget controlling of r
 * `React`
 * `Python`
 * `FastAPI`
+* `Docker`
 
 ---
 ### 🦄 Features
@@ -73,6 +74,28 @@ Open a new terminal at the repository root and start the Vite development server
 cd frontend
 npm install
 npm run dev
+```
+
+### 🐳 Run with Docker
+
+Install Docker Engine with the Compose plugin (or Docker Desktop), then run these commands from the repository root:
+
+```bash
+docker compose up --build
+```
+
+Compose builds and starts the FastAPI backend and the Vite frontend. Open the frontend at [http://localhost:5173](http://localhost:5173). The backend health check is available at [http://localhost:8000/api/health](http://localhost:8000/api/health), and its interactive API documentation at [http://localhost:8000/docs](http://localhost:8000/docs).
+
+The Compose setup runs the frontend in development mode. It installs frontend dependencies when starting and mounts the source directories, so code changes are picked up without rebuilding. Stop the services with `Ctrl+C`; to stop and remove the containers, run:
+
+```bash
+docker compose down
+```
+
+Budget data is stored in the persistent Docker volume `budget-data` and remains available after stopping or recreating the containers. To remove the containers and permanently delete that data, run:
+
+```bash
+docker compose down --volumes
 ```
 
 ### Annual cost planning demo
