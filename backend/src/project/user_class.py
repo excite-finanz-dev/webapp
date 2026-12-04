@@ -3,17 +3,12 @@ from enum import Enum
 
 from pydantic import BaseModel, ConfigDict, model_validator
 
-if __package__:
-    from .budget_db import DEMO_PROJECT_ID
-else:
-    from budget_db import DEMO_PROJECT_ID
-
 
 class Role(str, Enum):
     ADMIN = "admin"  # Finanzabteilung: configures the application
     BOARD_OF_DIRECTORS = "board_of_directors"  # Vorstand: overview of the whole budget
     MEASURE_LEADS = "measure_leads"
-    ACTION_LINE_Teams = "action_line_teams"
+    ACTION_LINE_TEAMS = "action_line_teams"
     PROJECT_EMPLOYEES = "project_employees"
 
 

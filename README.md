@@ -104,19 +104,34 @@ Budget data is stored in the persistent Docker volume `budget-data` and remains 
 docker compose down --volumes
 ```
 
-### Annual cost planning demo
+### Budget planning with local project data
 
-Open the URL printed by Vite, select a budget year and enter planned amounts in euros. Each year has one plan. The default categories are personnel, material and other. You can add or rename categories. Saved amounts refer to category IDs.
+Place the project file at `backend/private/project.json` or set `BUDGET_PROJECT_CONFIG` to its absolute path. The file defines the budget structure, cost categories and optional starting amounts. The first budget is the project root and each child appears after its parent. The root ID identifies the project in API requests.
 
-API routes are relative to `/api/projects/demo-project/budgets`. Amounts use integer cents.
+```json
+{
+  "categories": {"travel": "Travel"},
+  "budgets": [
+    {"id": "test-program", "parent_id": null, "name": "Test program", "level": "project"},
+    {"id": "test-expenses", "parent_id": "test-program", "name": "Travel costs", "level": "work_package"}
+  ],
+  "initial_plans": [["test-expenses", 2026, "travel", 15000]]
+}
+```
+
+API routes are relative to `/api/projects/{project_id}/budgets`. Amounts use integer cents. Optional `responsible_role` and `action_line_ids` describe responsibilities and related action lines. Financial totals follow `parent_id`.
 
 | Route | Purpose |
 | --- | --- |
-| `GET, PUT /{year}` | Read or replace the annual plan. A PUT body maps category IDs to cents, for example `{"personnel": 250000}`. Omitted categories are set to zero. |
-| `POST /categories` | Add a category using `{"name": "Travel"}`. |
-| `PATCH /categories/{category_id}` | Rename a category using the same body. |
+| `GET /tree/{year}` | Read the tree as a list of budgets with parent IDs and rolled-up annual totals. |
+| `POST /nodes` | Add an empty budget using `{"name": "Travel"}`. Supply `parent_id` to place it below a specific budget. An empty budget can become a parent while it has only its default categories. |
+| `GET, PUT /nodes/{node_id}/plans/{year}` | Read or replace a leaf's annual plan. A PUT body maps category IDs to cents, for example `{"personnel": 250000}`. Omitted categories are set to zero. |
+| `POST /nodes/{node_id}/categories` | Add a cost category using `{"name": "Travel"}`. |
+| `PATCH /nodes/{node_id}/categories/{category_id}` | Rename a category using the same body. |
 
-The database defaults to `backend/budgets.sqlite3`. If that file is absent and a database already exists at `backend/src/project/budgets.sqlite3`, the backend uses the existing file. Set `BUDGET_DB_PATH` to use another file. Existing standalone plans are copied on first access. Data from a previous hierarchy stays in its original tables.
+New databases default to `backend/private/budgets.sqlite3`. Existing databases at `backend/budgets.sqlite3` or `backend/src/project/budgets.sqlite3` are reused. Set `BUDGET_DB_PATH` to use another file. The first request for the configured project initializes it if needed. Subsequent requests use its saved plans.
+
+The private directory and SQLite files are excluded from Git. Keep custom project paths outside the working tree or within the ignored private directory. The Docker build excludes local data. Run private projects on loopback for local testing, or mount the project file read-only at runtime on a server with access controls. Share the project file separately with authorized collaborators.
 
 ---
 ### 🔒 Data Protection

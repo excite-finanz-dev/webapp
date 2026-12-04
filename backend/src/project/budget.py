@@ -20,13 +20,15 @@ class Budget:
         name: str,
         *,
         budget_id: str | None = None,
-        categories: Mapping[str, str] = STANDARD_CATEGORIES,
+        categories: Mapping[str, str] | None = None,
+        standard_categories: Mapping[str, str] = STANDARD_CATEGORIES,
     ) -> None:
         self.name = name
         self._id = uuid4().hex if budget_id is None else budget_id
         self._parent: Budget | None = None
         self._children: list[Budget] = []
-        self._categories = dict(categories)
+        self._standard_categories = dict(standard_categories)
+        self._categories = dict(self._standard_categories if categories is None else categories)
         self._plans: dict[int, dict[str, int]] = {}
 
     @property
@@ -65,7 +67,7 @@ class Budget:
             ancestors = list(parent._ancestors())
             if self in ancestors:
                 raise ValueError("A budget cannot be moved under itself or one of its descendants.")
-            if parent._plans or parent._categories != STANDARD_CATEGORIES:
+            if parent._plans or parent._categories != parent._standard_categories:
                 raise ValueError("A budget with planned costs or custom categories cannot have child budgets.")
 
             root = ancestors[-1]
