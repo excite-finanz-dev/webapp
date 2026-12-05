@@ -104,6 +104,19 @@ Budget data is stored in the persistent Docker volume `budget-data` and remains 
 docker compose down --volumes
 ```
 
+### Explore Backend API with Swagger UI
+
+Once the Docker container is up and running, you can explore all available FastAPI endpoints through the interactive **Swagger UI**.
+
+Swagger UI allows you to:
+- Browse all available API endpoints.
+- View request parameters, schemas, and response formats.
+- Test API endpoints directly with sample inputs.
+- Inspect backend responses in real time.
+
+**Access Swagger UI:** [http://localhost:8000/docs](http://localhost:8000/docs)
+
+
 ### Budget planning with local project data
 
 Place the project file at `backend/private/project.json` or set `BUDGET_PROJECT_CONFIG` to its absolute path. The file defines the budget structure, cost categories and optional starting amounts. The first budget is the project root and each child appears after its parent. The root ID identifies the project in API requests.
