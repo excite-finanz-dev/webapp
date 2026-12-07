@@ -10,3 +10,13 @@ export function Card({ title, children }) {
     </section>
   );
 }
+
+// Error message with a retry button, shown when the backend cannot be reached.
+export function LoadError({ message, onRetry, label = 'Retry' }) {
+  return (
+    <div className="feedback">
+      <p role="alert" className="msg msg--error">{message}</p>
+      <button type="button" onClick={onRetry}>{label}</button>
+    </div>
+  );
+}

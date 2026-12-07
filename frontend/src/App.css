@@ -73,6 +73,10 @@ thead th { font-size: 12px; text-transform: uppercase; color: var(--muted); }
 .page { display: flex; flex-direction: column; gap: 20px; max-width: 1200px; margin: 0 auto; }
 .page--narrow { max-width: 800px; }
 
+.page__head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.year-picker { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+.year-picker input { width: 90px; }
+
 .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
 .grid-2 { display: grid; grid-template-columns: 3fr 2fr; gap: 16px; }
 @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
@@ -102,12 +106,36 @@ form button, .feedback button, .btn {
   background: var(--primary);
   color: #fff;
 }
+.actions .btn { background: var(--surface); color: var(--primary); }
+.actions .btn.is-active { background: var(--primary); color: #fff; }
 button:disabled { opacity: 0.5; cursor: not-allowed; }
 tfoot th, tfoot td { font-weight: 700; border-bottom: 0; }
 details { margin-top: 18px; }
 summary { cursor: pointer; font-weight: 600; }
 
 .feedback { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
+.feedback .msg { margin-top: 0; }
 .msg { margin-top: 14px; padding: 8px 12px; border-radius: 6px; }
 .msg--error { background: var(--danger-soft); color: var(--danger); }
 .msg--ok { background: var(--success-soft); color: var(--success); }
+
+/* ---------- Dashboard ---------- */
+.kpi { font-size: 24px; font-weight: 700; }
+.kpi__note { margin-top: 4px; color: var(--muted); font-size: 12px; }
+.muted { color: var(--muted); }
+th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+.bar-row { margin-bottom: 14px; }
+.bar-row:last-child { margin-bottom: 0; }
+.bar-row__label { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+.bar { height: 8px; border-radius: 4px; background: var(--primary-soft); overflow: hidden; }
+.bar__fill { height: 100%; background: var(--primary); }
+
+/* ---------- Kontoauszug ---------- */
+.page--wide { max-width: none; }
+.table-scroll { overflow: auto; max-height: 70vh; }
+.statement { font-size: 12px; }
+.statement th, .statement td { padding: 5px 8px; white-space: nowrap; }
+.statement thead th { position: sticky; top: 0; background: var(--surface); white-space: normal; vertical-align: bottom; }
+.statement td.wrap { white-space: normal; min-width: 180px; max-width: 260px; }
+.statement tr.booking-text td { color: var(--muted); }

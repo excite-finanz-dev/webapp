@@ -1,27 +1,13 @@
 import { useEffect, useState } from 'react';
-import { getJson, writeJson } from '../api';
+import YearPicker from '../components/YearPicker';
+import { LoadError } from '../components/Card';
+import { budgetsUrl, euros, getJson, toCents, toInput, useTree, withPaths, writeJson } from '../api';
 
-const projectId = 'demo-project';
-const budgetsUrl = `/api/projects/${projectId}/budgets`;
-
-const euros = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' });
-
-function toInput(cents) {
-  return (cents / 100).toFixed(2).replace('.', ',');
-}
-
-function toCents(value) {
-  const amount = value.trim();
-  if (!/^\d{1,10}(?:[,.]\d{1,2})?$/.test(amount)) {
-    throw new Error('Bitte gib einen Betrag zwischen 0 und 9.999.999.999,99 € mit höchstens zwei Nachkommastellen ein.');
-  }
-  const [whole, cents = ''] = amount.split(/[,.]/);
-  return Number(whole) * 100 + Number(cents.padEnd(2, '0'));
-}
-
-function PlanEditor({ year, onSaving }) {
-  const endpoint = `${budgetsUrl}/${year}`;
-  const categoriesUrl = `${budgetsUrl}/categories`;
+// Editor for the annual plan of ONE leaf budget (budgets with children only sum up their children).
+function PlanEditor({ nodeId, year, onSaving }) {
+  const nodeUrl = `${budgetsUrl}/nodes/${nodeId}`;
+  const endpoint = `${nodeUrl}/plans/${year}`;
+  const categoriesUrl = `${nodeUrl}/categories`;
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -160,33 +146,42 @@ function PlanEditor({ year, onSaving }) {
 }
 
 export default function Planning() {
-  const currentYear = new Date().getFullYear();
-  const [year, setYear] = useState(currentYear);
-  const [yearInput, setYearInput] = useState(String(currentYear));
+  const [year, setYear] = useState(new Date().getFullYear());
+  const [nodeId, setNodeId] = useState('');
   const [saving, setSaving] = useState(false);
+  const { tree, error, reload } = useTree(year);
 
-  function selectYear(event) {
-    event.preventDefault();
-    setYear(Number(yearInput));
-  }
+  // Only leaf budgets can be planned. Until one is chosen, the first one is shown.
+  const leaves = tree ? withPaths(tree).filter((node) => node.is_leaf) : [];
+  const selected = leaves.find((node) => node.id === nodeId) ?? leaves[0];
 
   return (
     <div className="page page--narrow">
-      <h1>Sollkostenplanung</h1>
+      <div className="page__head">
+        <h1>Sollkostenplanung</h1>
+        <YearPicker year={year} onChange={setYear} label="Haushaltsjahr" disabled={saving} />
+      </div>
 
-      <section className="card">
-        <div className="card__head">
-          <h2 className="card__title">Jahresplan {year}</h2>
-          <form className="fields" onSubmit={selectYear}>
-            <label htmlFor="year">Haushaltsjahr</label>
-            <input id="year" type="number" min={2000} max={2100} required value={yearInput}
-              disabled={saving} onChange={(event) => setYearInput(event.target.value)} />
-            <button type="submit" disabled={saving}>Anzeigen</button>
-          </form>
-        </div>
-        {/* key={year} remounts the editor, which reloads the data for the new year */}
-        <PlanEditor key={year} year={year} onSaving={setSaving} />
-      </section>
+      {error && <LoadError message={error} onRetry={reload} label="Erneut laden" />}
+      {!tree && !error && <p role="status">Budgets werden geladen …</p>}
+      {selected && (
+        <section className="card">
+          <div className="card__head">
+            <h2 className="card__title">Jahresplan {year}</h2>
+            <div className="fields">
+              <label htmlFor="budget">Budget</label>
+              <select id="budget" value={selected.id} disabled={saving}
+                onChange={(event) => setNodeId(event.target.value)}>
+                {leaves.map((node) => (
+                  <option key={node.id} value={node.id}>{node.path.join(' › ') || node.name}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+          {/* The key remounts the editor, which reloads the data for another budget or year */}
+          <PlanEditor key={`${selected.id}-${year}`} nodeId={selected.id} year={year} onSaving={setSaving} />
+        </section>
+      )}
     </div>
   );
 }

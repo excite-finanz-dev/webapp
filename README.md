@@ -76,6 +76,9 @@ npm install
 npm run dev
 ```
 
+The dev server forwards `/api` requests to `http://backend:8000`, which only exists inside Docker. When you start the backend yourself, point the frontend at it with `BACKEND_URL` (PowerShell: `$env:BACKEND_URL="http://localhost:8000"; npm run dev`, Linux: `BACKEND_URL=http://localhost:8000 npm run dev`).
+The frontend expects the project ID `demo-project`. If the first budget in your `project.json` has another ID, change `PROJECT_ID` in `frontend/src/api.js`.
+
 ### 🐳 Run with Docker
 
 Install Docker Engine with the Compose plugin (or Docker Desktop)
