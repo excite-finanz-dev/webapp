@@ -1,26 +1,25 @@
+
+# TODO: REST endpoints missing due to missing users to check permissions against
+
 from collections.abc import Sequence
 from enum import Enum
+from uuid import uuid4
 
-from pydantic import BaseModel, ConfigDict, model_validator
-
-if __package__:
-    from .budget_db import DEMO_PROJECT_ID
-else:
-    from budget_db import DEMO_PROJECT_ID
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class Role(str, Enum):
     ADMIN = "admin"  # Finanzabteilung: configures the application
     BOARD_OF_DIRECTORS = "board_of_directors"  # Vorstand: overview of the whole budget
-    MEASURE_LEADS = "measure_leads"
-    ACTION_LINE_Teams = "action_line_teams"
-    PROJECT_EMPLOYEES = "project_employees"
+    MEASURE_LEADS = "measure_leads"  # one per university, supervise the action lines
+    ACTION_LINE_TEAMS = "action_line_teams"
+    PROJECT_EMPLOYEES = "project_employees"  # lowest level, need funding
 
 
 class Permission(str, Enum):
     READ = "read"
     WRITE = "write"  # add and edit budget data
-    CONFIGURE = "configure"  # change the structure, e.g. cost categories
+    CONFIGURE = "configure"  # admin only: change the structure and manage other users
 
 
 # What each role may do at all. Where it may do it is decided by User.has_permission.
@@ -39,6 +38,8 @@ GLOBAL_ROLES = frozenset({Role.ADMIN, Role.BOARD_OF_DIRECTORS})
 class User(BaseModel):
     model_config = ConfigDict(validate_assignment=True)
 
+    # Stable identity, so admins can refer to a user without relying on the name.
+    id: str = Field(default_factory=lambda: uuid4().hex)
     vorname: str
     nachname: str
     uni: str
@@ -52,7 +53,7 @@ class User(BaseModel):
         if self.role not in GLOBAL_ROLES and not self.node_id:
             raise ValueError(f"Role '{self.role.value}' needs a node_id.")
         return self
-    
+
     def has_permission(self, permission: Permission, node_path: Sequence[str]) -> bool:
         """Check a permission for one node of the hierarchy.
 
@@ -61,6 +62,7 @@ class User(BaseModel):
 
         - READ: the user's own node and every node below it.
         - WRITE: only the user's own node (spec: "configure and add data to their own levels").
+        - CONFIGURE: admin only, for everything (including managing other users, see admin.py).
         - Admin and board are not tied to a node.
         """
         if permission not in ROLE_PERMISSIONS[self.role]:
