@@ -1,3 +1,7 @@
+
+# TODO REST endpoints not implemented yet due to missing login (no users to work with)
+# TODO Directory is in memory only
+
 from collections.abc import Sequence
 from enum import Enum
 from uuid import uuid4

@@ -1,16 +1,23 @@
 
-# TODO
+# TODO REST endpoints not implemented yet due to missing login (no users to work with)
+# TODO Directory is in memory only
+
+from __future__ import annotations
 
 from collections.abc import Iterable
+from typing import TYPE_CHECKING
 
 if __package__:
-    from .access import find_budget
+    from .access import check_role_fits_budget, configured_budget, find_budget
     from .budget import Budget
     from .user_class import GLOBAL_ROLES, Permission, Role, User
 else:
-    from access import find_budget
+    from access import check_role_fits_budget, configured_budget, find_budget
     from budget import Budget
     from user_class import GLOBAL_ROLES, Permission, Role, User
+
+if TYPE_CHECKING:
+    from .project_config import ProjectConfig
 
 # Fields an admin may change on an existing user. The id never changes.
 EDITABLE_FIELDS = frozenset({"vorname", "nachname", "uni", "role", "node_id"})
@@ -28,10 +35,22 @@ class UserDirectory:
 
     If a root budget is given, a user's node_id must name a budget in that
     hierarchy. Pass the root of the tree, because node paths start there.
+
+    If a project configuration is given, the user's role must also fit the level
+    of that budget (or its responsible_role), see access.check_role_fits_budget.
+    Budgets that exist only at runtime are not in the configuration, so their
+    level is unknown and only their existence is checked. Without a hierarchy,
+    the configuration is the only source and a node must be configured.
     """
 
-    def __init__(self, users: Iterable[User] = (), hierarchy: Budget | None = None) -> None:
+    def __init__(
+        self,
+        users: Iterable[User] = (),
+        hierarchy: Budget | None = None,
+        project: ProjectConfig | None = None,
+    ) -> None:
         self._hierarchy = hierarchy
+        self._project = project
         self._users: dict[str, User] = {}
         for user in users:
             if user.id in self._users:
@@ -115,7 +134,16 @@ class UserDirectory:
         )
 
     def _check_node(self, user: User) -> None:
+        if user.node_id is None:
+            return
         if self._is_orphan(user):
+            raise ValueError(f"Unknown budget node '{user.node_id}'.")
+        if self._project is None:
+            return
+        budget = configured_budget(self._project, user.node_id)
+        if budget is not None:
+            check_role_fits_budget(user, budget)
+        elif self._hierarchy is None:
             raise ValueError(f"Unknown budget node '{user.node_id}'.")
 
     def _find(self, user_id: str) -> User:

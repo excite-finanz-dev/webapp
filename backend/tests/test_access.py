@@ -3,6 +3,7 @@ import unittest
 from backend.src.project import access
 from backend.src.project.admin import UserDirectory
 from backend.src.project.budget import Budget
+from backend.src.project.project_config import ProjectConfig
 from backend.src.project.user_class import Permission, Role, User
 
 
@@ -90,3 +91,82 @@ class AccessTests(unittest.TestCase):
         self.assertEqual(directory.orphaned_users(admin), [])
         self.p3.move_to(None)
         self.assertEqual([u.id for u in directory.orphaned_users(admin)], [employee.id])
+
+
+class RoleLevelTests(unittest.TestCase):
+    def setUp(self):
+        self.admin = user(Role.ADMIN)
+        self.project = ProjectConfig.model_validate({
+            "categories": {"travel": "Reisekosten"},
+            "budgets": [
+                {"id": "root", "parent_id": None, "name": "Programm", "level": "project"},
+                {"id": "m1", "parent_id": "root", "name": "Massnahme", "level": "measure"},
+                {"id": "line", "parent_id": "m1", "name": "Linie", "level": "action_line"},
+                {"id": "wp", "parent_id": "line", "name": "Arbeitspaket", "level": "work_package"},
+                {
+                    "id": "wp-team", "parent_id": "line", "name": "Teampaket", "level": "work_package",
+                    "responsible_role": "action_line_teams",
+                },
+            ],
+        })
+        self.directory = UserDirectory([self.admin], project=self.project)
+
+    def create(self, role, node_id):
+        return self.directory.create_user(
+            self.admin, vorname="A", nachname="B", uni="U", role=role, node_id=node_id
+        )
+
+    def test_roles_fit_their_level(self):
+        self.create(Role.MEASURE_LEADS, "m1")
+        self.create(Role.ACTION_LINE_TEAMS, "line")
+        self.create(Role.PROJECT_EMPLOYEES, "wp")
+
+    def test_role_on_the_wrong_level_is_rejected(self):
+        for role, node_id in [
+            (Role.MEASURE_LEADS, "line"),
+            (Role.MEASURE_LEADS, "root"),
+            (Role.ACTION_LINE_TEAMS, "wp"),
+            (Role.PROJECT_EMPLOYEES, "m1"),
+        ]:
+            with self.assertRaises(ValueError, msg=(role, node_id)):
+                self.create(role, node_id)
+        self.assertEqual(len(self.directory.list_users(self.admin)), 1)
+
+    def test_responsible_role_decides_when_configured(self):
+        self.create(Role.ACTION_LINE_TEAMS, "wp-team")
+        with self.assertRaises(ValueError):
+            self.create(Role.PROJECT_EMPLOYEES, "wp-team")
+
+    def test_update_checks_role_and_node_together(self):
+        employee = self.create(Role.PROJECT_EMPLOYEES, "wp")
+        with self.assertRaises(ValueError):
+            self.directory.update_user(self.admin, employee.id, role=Role.MEASURE_LEADS)
+        self.assertEqual(self.directory.get_user(self.admin, employee.id).role, Role.PROJECT_EMPLOYEES)
+        lead = self.directory.update_user(
+            self.admin, employee.id, role=Role.MEASURE_LEADS, node_id="m1"
+        )
+        self.assertEqual((lead.role, lead.node_id), (Role.MEASURE_LEADS, "m1"))
+
+    def test_existing_users_are_checked_on_construction(self):
+        with self.assertRaises(ValueError):
+            UserDirectory([user(Role.MEASURE_LEADS, "wp")], project=self.project)
+
+    def test_runtime_only_budgets_are_not_level_checked_but_must_exist(self):
+        tree = Budget("Programm", budget_id="root")
+        tree.add_child(Budget("Massnahme", budget_id="m1"))
+        tree.add_child(Budget("Nur zur Laufzeit", budget_id="extra"))
+        with_tree = UserDirectory([self.admin], hierarchy=tree, project=self.project)
+
+        def create(directory, node_id):
+            return directory.create_user(
+                self.admin, vorname="A", nachname="B", uni="U",
+                role=Role.PROJECT_EMPLOYEES, node_id=node_id,
+            )
+
+        create(with_tree, "extra")  # level unknown, so only existence is checked
+        with self.assertRaises(ValueError):  # configured as a measure
+            create(with_tree, "m1")
+        with self.assertRaises(ValueError):  # not in the tree
+            create(with_tree, "missing")
+        with self.assertRaises(ValueError):  # not configured and no tree to vouch for it
+            create(self.directory, "extra")
