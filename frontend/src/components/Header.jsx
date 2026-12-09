@@ -1,7 +1,7 @@
 export default function Header({ pages, current, onSelect }) {
   return (
     <header className="header">
-      <div className="header__title">exicte-finace-dev</div>
+      <div className="header__title">excite-finance-dev</div>
       <nav className="header__nav">
         {Object.entries(pages).filter(([, page]) => !page.hideInNav).map(([id, { label }]) => (
           <button
