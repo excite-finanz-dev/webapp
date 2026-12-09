@@ -1,5 +1,6 @@
 **
 !requirements.txt
+!project.example.json
 !src/
 !src/**
 **/__pycache__/

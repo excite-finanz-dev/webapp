@@ -5,6 +5,7 @@ services:
       - "8000:8000"
     environment:
       BUDGET_DB_PATH: /data/budgets.sqlite3
+      BUDGET_PROJECT_CONFIG: /app/project.example.json
     volumes:
       - ./backend/src:/app/src
       - budget-data:/data

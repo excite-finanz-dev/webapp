@@ -1,0 +1,51 @@
+{
+  "categories": {
+    "personnel": "Personalkosten",
+    "material": "Materialkosten",
+    "other": "Sonstiges"
+  },
+  "budgets": [
+    {"id": "demo-project", "parent_id": null, "name": "Aurora Research Alliance", "level": "project"},
+    {"id": "measure-northstar", "parent_id": "demo-project", "name": "Northstar Research Programme", "level": "measure"},
+    {"id": "action-spark", "parent_id": "measure-northstar", "name": "Spark Early-Career Network", "level": "action_line"},
+    {"id": "action-atlas", "parent_id": "measure-northstar", "name": "Atlas Research Exchange", "level": "action_line"},
+    {"id": "action-pioneer", "parent_id": "measure-northstar", "name": "Pioneer Innovation Labs", "level": "action_line"},
+    {"id": "action-horizon", "parent_id": "measure-northstar", "name": "Horizon Visiting Scholars", "level": "action_line"},
+    {"id": "measure-foundry", "parent_id": "demo-project", "name": "Foundry Infrastructure Initiative", "level": "measure"},
+    {"id": "action-beacon", "parent_id": "measure-foundry", "name": "Beacon Shared Facilities", "level": "action_line"},
+    {"id": "action-nexus", "parent_id": "measure-foundry", "name": "Nexus Digital Research", "level": "action_line"},
+    {"id": "action-canopy", "parent_id": "measure-foundry", "name": "Canopy Collections", "level": "action_line"},
+    {"id": "action-forge", "parent_id": "measure-foundry", "name": "Forge Strategic Projects", "level": "action_line"},
+    {"id": "measure-bridge", "parent_id": "demo-project", "name": "Bridge Leadership & Outreach", "level": "measure"},
+    {"id": "action-compass", "parent_id": "measure-bridge", "name": "Compass Leadership Academy", "level": "action_line"},
+    {"id": "action-mosaic", "parent_id": "measure-bridge", "name": "Mosaic Collaborative Culture", "level": "action_line"},
+    {"id": "action-signal", "parent_id": "measure-bridge", "name": "Signal Science Communication", "level": "action_line"},
+    {"id": "action-growth", "parent_id": "measure-bridge", "name": "Growth Researcher Development", "level": "action_line"}
+  ],
+  "initial_plans": [
+    ["action-spark", 2026, "personnel", 18500000],
+    ["action-spark", 2026, "material", 2200000],
+    ["action-atlas", 2026, "personnel", 14200000],
+    ["action-atlas", 2026, "other", 1750000],
+    ["action-pioneer", 2026, "personnel", 16800000],
+    ["action-pioneer", 2026, "material", 3100000],
+    ["action-horizon", 2026, "personnel", 9600000],
+    ["action-horizon", 2026, "other", 1250000],
+    ["action-beacon", 2026, "material", 24750000],
+    ["action-beacon", 2026, "other", 1800000],
+    ["action-nexus", 2026, "personnel", 12600000],
+    ["action-nexus", 2026, "material", 5400000],
+    ["action-canopy", 2026, "personnel", 7200000],
+    ["action-canopy", 2026, "other", 950000],
+    ["action-forge", 2026, "personnel", 11300000],
+    ["action-forge", 2026, "material", 2800000],
+    ["action-compass", 2026, "personnel", 8400000],
+    ["action-compass", 2026, "other", 1100000],
+    ["action-mosaic", 2026, "personnel", 6700000],
+    ["action-mosaic", 2026, "material", 1350000],
+    ["action-signal", 2026, "personnel", 7900000],
+    ["action-signal", 2026, "other", 2300000],
+    ["action-growth", 2026, "personnel", 9100000],
+    ["action-growth", 2026, "material", 900000]
+  ]
+}
