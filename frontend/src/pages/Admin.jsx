@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { Card, Empty, LoadError } from '../components/Card';
-import { LEVELS, ROLES, budgetsUrl, useTree, withPaths, writeJson } from '../api';
+import { LEVELS, ROLES, budgetsUrl, withPaths, writeJson } from '../api';
 
 // Measure Management: shows the budget structure and adds new budgets (POST /nodes).
-// The year only matters for the totals, which are not shown here.
-function MeasureManagement() {
-  const { tree, error, reload } = useTree(new Date().getFullYear());
+// The tree is shared with the sidebar (see App.jsx), so a new budget shows up there after reload().
+function MeasureManagement({ budgets }) {
+  const { tree, error, reload } = budgets;
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState(null); // { ok: boolean, text: string }
 
@@ -71,7 +71,7 @@ function MeasureManagement() {
   );
 }
 
-export default function Admin() {
+export default function Admin({ budgets }) {
   const [section, setSection] = useState('measures'); // 'users' | 'measures'
 
   return (
@@ -95,7 +95,7 @@ export default function Admin() {
           <Empty />
         </Card>
       )}
-      {section === 'measures' && <MeasureManagement />}
+      {section === 'measures' && <MeasureManagement budgets={budgets} />}
 
       <Card title="Tickets">
         <Empty />

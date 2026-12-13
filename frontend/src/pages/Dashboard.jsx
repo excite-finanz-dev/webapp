@@ -1,27 +1,32 @@
-import { useState } from 'react';
 import { Card, Empty, LoadError } from '../components/Card';
-import YearPicker from '../components/YearPicker';
-import { LEVELS, ROLES, euros, useTree, withPaths } from '../api';
+import { LEVELS, ROLES, euros, subtreeOf, withPaths } from '../api';
 
 // Overview of the planned costs (Soll) from the backend.
 // Blocks without backend data yet (spent, forecast, approvals, activity) show "Not imported yet".
 
 const TABLE_COLUMNS = ['ID', 'Budget', 'Level', 'Responsible', 'Planned', 'Share'];
 
-export default function Dashboard() {
-  const [year, setYear] = useState(new Date().getFullYear());
-  const { tree, error, reload } = useTree(year);
+// year, budgets and selectedId come from the sidebar (see App.jsx).
+export default function Dashboard({ year, budgets, selectedId }) {
+  const { tree, error, reload } = budgets;
+
+  // With a budget selected in the sidebar only that budget and everything below it is shown.
+  const scoped = tree && selectedId ? subtreeOf(tree, selectedId) : [];
+  const nodes = tree && withPaths(scoped.length > 0 ? scoped : tree);
+  const scopeName = scoped.length > 0 ? nodes[0].name : 'All budgets';
 
   return (
     <div className="page">
       <div className="page__head">
-        <h1>Budget Overview</h1>
-        <YearPicker year={year} onChange={setYear} />
+        <div>
+          <h1>Budget Overview</h1>
+          <p className="muted">{scopeName} · {year}</p>
+        </div>
       </div>
 
       {error && <LoadError message={error} onRetry={reload} />}
       {!tree && !error && <p role="status">Loading …</p>}
-      {tree && <Overview nodes={withPaths(tree)} year={year} />}
+      {nodes && <Overview nodes={nodes} year={year} />}
     </div>
   );
 }
@@ -29,7 +34,7 @@ export default function Dashboard() {
 function Overview({ nodes, year }) {
   const root = nodes[0];
   const total = root.planned_total_cents;
-  const leaves = nodes.filter((node) => node.is_leaf && node !== root);
+  const leaves = nodes.filter((node) => node.is_leaf);
   const withoutPlan = leaves.filter((node) => node.planned_total_cents === 0).length;
   const measures = nodes.filter((node) => node.parent_id === root.id);
   const share = (cents) => (total > 0 ? (cents / total) * 100 : 0);
@@ -54,8 +59,10 @@ function Overview({ nodes, year }) {
       </div>
 
       <div className="grid-2">
-        <Card title={`Planned Budget by Measure ${year}`}>
-          {measures.length === 0 || total === 0 ? (
+        <Card title={`Planned Budget Breakdown ${year}`}>
+          {measures.length === 0 ? (
+            <div className="empty">No sub-budgets.</div>
+          ) : total === 0 ? (
             <div className="empty">No planned costs for {year} yet.</div>
           ) : (
             measures.map((node) => (

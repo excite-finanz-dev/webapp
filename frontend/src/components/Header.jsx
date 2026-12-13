@@ -1,18 +1,7 @@
-export default function Header({ pages, current, onSelect }) {
+export default function Header({ current, onSelect }) {
   return (
     <header className="header">
-      <div className="header__title">excite-finance-dev</div>
-      <nav className="header__nav">
-        {Object.entries(pages).filter(([, page]) => !page.hideInNav).map(([id, { label }]) => (
-          <button
-            key={id}
-            className={id === current ? 'is-active' : ''}
-            onClick={() => onSelect(id)}
-          >
-            {label}
-          </button>
-        ))}
-      </nav>
+      <div className="header__title">exicte-finace-dev</div>
       <button
         type="button"
         className={current === 'admin' ? 'header__user is-active' : 'header__user'}

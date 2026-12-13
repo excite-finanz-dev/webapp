@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
-import YearPicker from '../components/YearPicker';
 import { LoadError } from '../components/Card';
-import { budgetsUrl, euros, getJson, toCents, toInput, useTree, withPaths, writeJson } from '../api';
+import { budgetsUrl, euros, getJson, subtreeOf, toCents, toInput, withPaths, writeJson } from '../api';
 
 // Editor for the annual plan of ONE leaf budget (budgets with children only sum up their children).
 function PlanEditor({ nodeId, year, onSaving }) {
@@ -145,21 +144,22 @@ function PlanEditor({ nodeId, year, onSaving }) {
   );
 }
 
-export default function Planning() {
-  const [year, setYear] = useState(new Date().getFullYear());
-  const [nodeId, setNodeId] = useState('');
+// year, budgets, selectedId and onSelectBudget come from the sidebar (see App.jsx).
+export default function Planning({ year, budgets, selectedId, onSelectBudget }) {
   const [saving, setSaving] = useState(false);
-  const { tree, error, reload } = useTree(year);
+  const { tree, error, reload } = budgets;
 
-  // Only leaf budgets can be planned. Until one is chosen, the first one is shown.
-  const leaves = tree ? withPaths(tree).filter((node) => node.is_leaf) : [];
-  const selected = leaves.find((node) => node.id === nodeId) ?? leaves[0];
+  // Only leaf budgets can be planned. If a budget with sub-budgets is selected in the sidebar,
+  // its first work package is shown. Without a selection the first leaf is shown.
+  const nodes = tree ? withPaths(tree) : [];
+  const leaves = nodes.filter((node) => node.is_leaf);
+  const leavesBelow = selectedId ? subtreeOf(nodes, selectedId).filter((node) => node.is_leaf) : [];
+  const selected = leaves.find((node) => node.id === selectedId) ?? leavesBelow[0] ?? leaves[0];
 
   return (
     <div className="page page--narrow">
       <div className="page__head">
         <h1>Sollkostenplanung</h1>
-        <YearPicker year={year} onChange={setYear} label="Haushaltsjahr" disabled={saving} />
       </div>
 
       {error && <LoadError message={error} onRetry={reload} label="Erneut laden" />}
@@ -171,7 +171,7 @@ export default function Planning() {
             <div className="fields">
               <label htmlFor="budget">Budget</label>
               <select id="budget" value={selected.id} disabled={saving}
-                onChange={(event) => setNodeId(event.target.value)}>
+                onChange={(event) => onSelectBudget(event.target.value)}>
                 {leaves.map((node) => (
                   <option key={node.id} value={node.id}>{node.path.join(' › ') || node.name}</option>
                 ))}

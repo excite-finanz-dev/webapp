@@ -80,7 +80,9 @@ export const ROLES = {
 // GET /tree/{year}: a flat list, parents before children. Each entry has
 // id, parent_id, name, is_leaf, planned_total_cents and (only for budgets from
 // project.json) level, responsible_role.
-// Returns { tree, error, reload }. `tree` is undefined while loading and when the year changes.
+// Returns { tree, structure, error, reload }.
+// `tree` is undefined while loading and when the year changes (its totals belong to that year).
+// `structure` is the last loaded tree of any year, for places that only need names and hierarchy.
 export function useTree(year) {
   const [loaded, setLoaded] = useState(); // { year, tree }
   const [error, setError] = useState('');
@@ -97,9 +99,19 @@ export function useTree(year) {
 
   return {
     tree: loaded?.year === year ? loaded.tree : undefined,
+    structure: loaded?.tree,
     error,
     reload: () => setAttempt((count) => count + 1),
   };
+}
+
+// A budget and everything below it, still in tree order (relies on parents coming before children).
+export function subtreeOf(tree, id) {
+  const ids = new Set([id]);
+  return tree.filter((node) => {
+    if (ids.has(node.parent_id)) ids.add(node.id);
+    return ids.has(node.id);
+  });
 }
 
 // Adds `depth` (0 = project) and `path` (names below the project, e.g. ['Measure 1', 'Work package 1']).
